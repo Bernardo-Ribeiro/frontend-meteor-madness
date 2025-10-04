@@ -15,6 +15,8 @@ controls.enableDamping = true;
 
 //Luz
 const light = new THREE.DirectionalLight(0xffffff, 1);
+const Alight = new THREE.AmbientLight( 0x808080 ); // Color y intensidad de la luz
+scene.add(Alight); // Añadir la luz a la escena
 
 // pivô para girar a luz
 const sunPivot = new THREE.Object3D();
@@ -64,7 +66,6 @@ const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 
 canvas.addEventListener("click", (event) => {
-    // Normaliza coordenadas do mouse
     mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
     mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
 
@@ -77,21 +78,18 @@ canvas.addEventListener("click", (event) => {
         const lon = Math.atan2(point.z, point.x) * (180 / Math.PI);
         console.log("Impact at lat/lon:", lat, lon);
 
-        sendImpactData(lat, lon);
+        // preenche os campos HTML
+        document.getElementById("latitude").value = lat.toFixed(6);
+        document.getElementById("longitude").value = lon.toFixed(6);
     }
 });
 
-// Função para enviar dados para o backend
-function sendImpactData(lat, lon) {
-    const size = parseFloat(document.getElementById("size").value);
-    const velocity = parseFloat(document.getElementById("velocity").value);
+function sendImpactData(size, velocity, lat, lon) {
+    console.log(size, velocity )
+    const data = { diameter: size, velocity, lat, lon };
+    console.log(data )
 
-    const data = {
-        asteroid: { size, velocity },
-        impact: { lat, lon }
-    };
-
-    fetch("http://localhost:3000/impact", {
+    fetch("http://localhost:3000/impacts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data)
@@ -101,27 +99,41 @@ function sendImpactData(lat, lon) {
     .catch(err => console.error("Error sending data:", err));
 }
 
-// Simulação do asteroide
+
 document.getElementById("simulate").addEventListener("click", () => {
+    const size = parseFloat(document.getElementById("size").value);
+    const velocity = parseFloat(document.getElementById("velocity").value);
+    const lat = parseFloat(document.getElementById("latitude").value);
+    const lon = parseFloat(document.getElementById("longitude").value);
+
+    // Validação simples
+    if (isNaN(lat) || isNaN(lon)) {
+        alert("Por favor, insira ou selecione uma latitude e longitude válidas.");
+        return;
+    }
+
+    // Criação visual do asteroide
     if (asteroid) {
         scene.remove(asteroid);
         asteroid = null;
     }
 
-    const size = parseFloat(document.getElementById("size").value) / 50;
-    const velocity = parseFloat(document.getElementById("velocity").value) / 100;
-
-    const asteroidGeo = new THREE.SphereGeometry(size, 16, 16);
+    const asteroidGeo = new THREE.SphereGeometry(size / 50, 16, 16);
     const asteroidMat = new THREE.MeshPhongMaterial({ color: 0x888888 });
     asteroid = new THREE.Mesh(asteroidGeo, asteroidMat);
 
     asteroid.position.set(-30, 0, 0);
     scene.add(asteroid);
+    asteroidVelocity = velocity / 100;
 
-    asteroidVelocity = velocity;
+    document.getElementById("results").innerText =
+        `Asteroid launched with size ${size.toFixed(2)}, velocity ${velocity.toFixed(2)}, ` +
+        `lat ${lat.toFixed(2)}, lon ${lon.toFixed(2)}.`;
 
-    document.getElementById("results").innerText = `Asteroid launched with size ${size.toFixed(2)} and velocity ${velocity.toFixed(2)}.`;
+    // Envia os dados pro backend
+    sendImpactData(size, velocity, lat, lon);
 });
+
 
 // Loop de animação
 function animate() {
