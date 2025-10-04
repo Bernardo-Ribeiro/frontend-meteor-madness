@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="ui">
+        <label>Size (m): <input type="number" id="size" value="100"></label><br>
+        <label>Velocity (km/s): <input type="number" id="velocity" value="20"></label><br>
+        <button id="simulate">Simulate</button>
+        <div id="results"></div>
+    </div>
+    <canvas id="scene"></canvas>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

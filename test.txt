@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Meteor Madness</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #000; }
+    #ui {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(0,0,0,0.7); color: #fff;
+      padding: 10px; border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div id="ui">
+    <label>Size (m): <input type="number" id="size" value="100"></label><br>
+    <label>Velocity (km/s): <input type="number" id="velocity" value="20"></label><br>
+    <button id="simulate">Simulate</button>
+    <div id="results"></div>
+  </div>
+  <canvas id="scene"></canvas>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+  <script>
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({canvas: document.getElementById("scene")});
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    // Terra
+    const earthGeo = new THREE.SphereGeometry(5, 64, 64);
+    const earthMat = new THREE.MeshPhongMaterial({
+      map: new THREE.TextureLoader().load("https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg")
+    });
+    const earth = new THREE.Mesh(earthGeo, earthMat);
+    scene.add(earth);
+
+    // Luz
+    const light = new THREE.DirectionalLight(0xffffff, 1);
+    light.position.set(10,10,10);
+    scene.add(light);
+
+    // Asteroide
+    const asteroidGeo = new THREE.SphereGeometry(0.2, 16, 16);
+    const asteroidMat = new THREE.MeshStandardMaterial({color: 0x888888});
+    const asteroid = new THREE.Mesh(asteroidGeo, asteroidMat);
+    asteroid.position.set(-10, 2, 0);
+    scene.add(asteroid);
+
+    camera.position.z = 15;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      asteroid.position.x += 0.02; // movimento simples
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
